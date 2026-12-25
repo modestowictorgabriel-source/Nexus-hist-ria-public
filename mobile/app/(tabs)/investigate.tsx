@@ -170,7 +170,7 @@ export default function InvestigateScreen() {
               author: item.authors.join(", "),
               year: item.year ? String(item.year) : "",
               url: item.openAccessUrl || item.landingPage || item.doi || "",
-              kind: item.provider === "Library of Congress" ? "primary" : "secondary_academic",
+              kind: item.provider === "Library of Congress" ? "other" : "secondary_academic",
               provider: item.provider,
             } })}>
               <Text style={styles.registerLink}>PRÉ-PREENCHER CADASTRO DE FONTE +</Text>
