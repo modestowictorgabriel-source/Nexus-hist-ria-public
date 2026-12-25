@@ -107,7 +107,7 @@ export default function InvestigateScreen() {
     <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={styles.kicker}>NEXUS / RESEARCH ENGINE</Text>
       <Text style={styles.heading}>Central de investigação</Text>
-      <Text style={styles.subtitle}>Transforme uma pergunta em um plano de investigação e consulte simultaneamente três catálogos: OpenAlex, Crossref e Internet Archive. Os resultados são pistas documentais, não fatos comprovados.</Text>
+      <Text style={styles.subtitle}>Transforme uma pergunta em um plano de investigação e consulte simultaneamente quatro catálogos: OpenAlex, Crossref, Internet Archive e Library of Congress. Os resultados são pistas documentais, não fatos comprovados.</Text>
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>PROTOCOLO DE RIGOR</Text>
         <Text style={styles.noticeText}>Cada resultado é uma pista bibliográfica. É necessário abrir a publicação, conferir autoria, método, contexto, referências e possíveis limitações antes de usá-la como evidência.</Text>
@@ -139,7 +139,7 @@ export default function InvestigateScreen() {
         <Pressable style={[styles.button, styles.searchButton]} onPress={searchSources} disabled={loading}>
           {loading ? <ActivityIndicator color="#101722" /> : <Text style={styles.buttonText}>BUSCAR PUBLICAÇÕES ACADÊMICAS</Text>}
         </Pressable>
-        <Text style={styles.providerNote}>Catálogos consultados: OpenAlex, Crossref e Internet Archive. A busca agrega e remove duplicatas aproximadas por DOI ou título. A disponibilidade depende de cada serviço; metadados não garantem acesso ao texto completo, revisão por pares ou autenticidade documental.</Text>
+        <Text style={styles.providerNote}>Catálogos consultados: OpenAlex, Crossref, Internet Archive e Library of Congress. A busca agrega e remove duplicatas aproximadas por DOI ou título. A disponibilidade depende de cada serviço; metadados não garantem acesso ao texto completo, revisão por pares ou autenticidade documental.</Text>
         <Pressable style={[styles.button, styles.mediaButton]} onPress={searchImages} disabled={imagesLoading}>
           {imagesLoading ? <ActivityIndicator color="#D9E4F2" /> : <Text style={styles.mediaButtonText}>BUSCAR IMAGENS E ARTEFATOS HISTÓRICOS</Text>}
         </Pressable>
@@ -170,6 +170,8 @@ export default function InvestigateScreen() {
               author: item.authors.join(", "),
               year: item.year ? String(item.year) : "",
               url: item.openAccessUrl || item.landingPage || item.doi || "",
+              kind: item.provider === "Library of Congress" ? "primary" : "secondary_academic",
+              provider: item.provider,
             } })}>
               <Text style={styles.registerLink}>PRÉ-PREENCHER CADASTRO DE FONTE +</Text>
             </Pressable>
