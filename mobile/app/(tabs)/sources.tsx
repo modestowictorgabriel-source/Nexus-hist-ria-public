@@ -13,7 +13,7 @@ import {
 const kinds: SourceKind[] = ["primary", "secondary_academic", "reference", "other"];
 
 export default function SourcesScreen() {
-  const params = useLocalSearchParams<{ title?: string; author?: string; year?: string; url?: string }>();
+  const params = useLocalSearchParams<{ title?: string; author?: string; year?: string; url?: string; kind?: string; provider?: string }>();
   const { sources, addSource: addSourceToWorkspace, removeSource, ready, storageError } = useResearchWorkspace();
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
@@ -31,12 +31,12 @@ export default function SourcesScreen() {
     if (!params.title) return;
     setTitle(params.title);
     setAuthor(params.author ?? "");
-    setKind("secondary_academic");
+    setKind(params.kind === "primary" ? "primary" : "secondary_academic");
     setPublicationDate(params.year ?? "");
     setUrl(params.url ?? "");
     setProvenance("");
-    setFeedback("Referência importada do catálogo OpenAlex. Confira a publicação e preencha a procedência antes de adicionar.");
-  }, [params.title, params.author, params.year, params.url]);
+    setFeedback(`Referência importada do catálogo ${params.provider ?? "de pesquisa"}. A classificação é provisória: confira o item original e preencha a procedência antes de adicionar.`);
+  }, [params.title, params.author, params.year, params.url, params.kind, params.provider]);
 
   const duplicates = useMemo(() => findDuplicateSourceCandidates(sources), [sources]);
 
