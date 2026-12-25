@@ -1,4 +1,4 @@
-export type ResearchProvider = "OpenAlex" | "Crossref" | "Internet Archive";
+export type ResearchProvider = "OpenAlex" | "Crossref" | "Internet Archive" | "Library of Congress";
 
 export interface ScholarlySearchResult {
   id: string;
@@ -43,6 +43,15 @@ interface ArchiveWork {
   creator?: string | string[];
   date?: string;
   mediatype?: string;
+}
+interface LibraryCongressItem {
+  id?: string;
+  title?: string;
+  date?: string;
+  contributor?: string[];
+  url?: string;
+  description?: string[];
+  type?: string[];
 }
 interface ProviderResult {
   provider: ResearchProvider;
@@ -146,6 +155,42 @@ async function searchInternetArchive(query: string, perPage: number, signal?: Ab
  * not verified evidence. Provider failures are isolated so one outage does not
  * discard successful results from the other catalogs.
  */
+
+async function searchLibraryOfCongress(query: string, perPage: number, signal?: AbortSignal): Promise<ProviderResult> {
+  const params = new URLSearchParams({
+    q: query,
+    fo: "json",
+    c: String(perPage),
+    sp: "1",
+  });
+  const timeout = withTimeout(signal);
+  try {
+    const data = await requestJson<{ results?: LibraryCongressItem[] }>(
+      `https://www.loc.gov/search/?${params}`,
+      timeout.signal,
+    );
+    if (!Array.isArray(data.results)) throw new Error("Formato inesperado da Library of Congress.");
+    return {
+      provider: "Library of Congress",
+      works: data.results.filter((item) => item.title?.trim()).map((item, index) => {
+        const yearMatch = item.date?.match(/(?:1[0-9]{3}|20[0-9]{2})/);
+        return {
+          id: item.id ?? `loc-${index}-${normalizeResearchTitle(item.title ?? "")}`,
+          title: item.title!.trim(),
+          year: yearMatch ? Number(yearMatch[0]) : undefined,
+          authors: (item.contributor ?? []).map((name) => name.trim()).filter(Boolean).slice(0, 8),
+          landingPage: item.url,
+          workType: item.type?.slice(0, 2).join(", ") || "registro de acervo",
+          provider: "Library of Congress" as const,
+          metadataNote: "Registro localizado no catálogo da Library of Congress. O item pode ser fonte primária, reprodução, descrição catalográfica ou material secundário; confira o objeto, a coleção, a data, a autoria e a procedência na página original.",
+        };
+      }),
+    };
+  } finally {
+    timeout.dispose();
+  }
+}
+
 export function mergeScholarlyResults(items: ScholarlySearchResult[]): ScholarlySearchResult[] {
   const unique = new Map<string, ScholarlySearchResult>();
   for (const item of items) {
@@ -182,6 +227,7 @@ export async function searchScholarlyWorks(
     searchOpenAlex(clean, perPage, options.signal),
     searchCrossref(clean, perPage, options.signal),
     searchInternetArchive(clean, perPage, options.signal),
+    searchLibraryOfCongress(clean, perPage, options.signal),
   ].map((request) => request.then((result) => {
     accumulated.push(...result.works);
     options.onProviderResults?.(mergeScholarlyResults(accumulated).slice(0, perPage * 3));
