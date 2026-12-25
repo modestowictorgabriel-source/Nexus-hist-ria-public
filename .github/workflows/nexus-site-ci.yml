@@ -1,0 +1,43 @@
+name: NEXUS SITE CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [PROJETO-X]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/nexus-site-ci.yml"
+  pull_request:
+    branches: [PROJETO-X]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/nexus-site-ci.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.1"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Core logic tests
+        run: npm run test:core
+      - name: Export web bundle
+        run: npx expo export --platform web
+      - name: Save private web preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-historia-web-preview
+          path: mobile/dist/
+          if-no-files-found: error
+          retention-days: 7
