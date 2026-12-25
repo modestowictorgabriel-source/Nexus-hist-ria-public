@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import { Image, Linking, ScrollView, StyleSheet, Text, TextInput, Pressable, View, ActivityIndicator } from "react-native";
 import { createResearchPlan, type ResearchPlan } from "../../src/core/research-engine";
@@ -16,8 +16,23 @@ export default function InvestigateScreen() {
   const [error, setError] = useState("");
   const [searchError, setSearchError] = useState("");
   const [loading, setLoading] = useState(false);
+  const sourceAbortRef = useRef<AbortController | null>(null);
+  const imageAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => {
+    sourceAbortRef.current?.abort();
+    imageAbortRef.current?.abort();
+  }, []);
 
   function generate() {
+    sourceAbortRef.current?.abort();
+    imageAbortRef.current?.abort();
+    sourceAbortRef.current = null;
+    imageAbortRef.current = null;
+    setLoading(false);
+    setImagesLoading(false);
+    setImages([]);
+    setImageError("");
     try {
       setPlan(createResearchPlan(question));
       setError("");
@@ -30,30 +45,54 @@ export default function InvestigateScreen() {
   }
 
   async function searchImages() {
+    if (!plan) return;
+    imageAbortRef.current?.abort();
+    const controller = new AbortController();
+    imageAbortRef.current = controller;
     setImagesLoading(true);
     setImageError("");
     setImages([]);
     try {
-      const found = await searchHistoricalImages(question, { limit: 8 });
+      const found = await searchHistoricalImages(plan.question, { limit: 8, signal: controller.signal });
+      if (controller.signal.aborted) return;
       setImages(found);
       if (found.length === 0) setImageError("Nenhuma imagem correspondente foi localizada. Tente termos mais específicos ou nomes de sítios, objetos e instituições.");
     } catch (reason) {
-      setImageError(reason instanceof Error ? reason.message : "Falha ao consultar o catálogo de imagens.");
-    } finally { setImagesLoading(false); }
+      if (!controller.signal.aborted) setImageError(reason instanceof Error ? reason.message : "Falha ao consultar o catálogo de imagens.");
+    } finally {
+      if (imageAbortRef.current === controller) {
+        imageAbortRef.current = null;
+        setImagesLoading(false);
+      }
+    }
   }
 
   async function searchSources() {
+    if (!plan) return;
+    sourceAbortRef.current?.abort();
+    const controller = new AbortController();
+    sourceAbortRef.current = controller;
     setLoading(true);
     setSearchError("");
     setResults([]);
     try {
-      const found = await searchScholarlyWorks(question, { perPage: 10, onProviderResults: (partial) => setResults(partial) });
+      const found = await searchScholarlyWorks(plan.question, {
+        perPage: 10,
+        signal: controller.signal,
+        onProviderResults: (partial) => {
+          if (!controller.signal.aborted && sourceAbortRef.current === controller) setResults(partial);
+        },
+      });
+      if (controller.signal.aborted) return;
       setResults(found);
       if (found.length === 0) setSearchError("A busca não retornou registros. Tente termos históricos mais específicos ou em inglês.");
     } catch (reason) {
-      setSearchError(reason instanceof Error ? reason.message : "Falha ao consultar o catálogo acadêmico.");
+      if (!controller.signal.aborted) setSearchError(reason instanceof Error ? reason.message : "Falha ao consultar o catálogo acadêmico.");
     } finally {
-      setLoading(false);
+      if (sourceAbortRef.current === controller) {
+        sourceAbortRef.current = null;
+        setLoading(false);
+      }
     }
   }
 
