@@ -1,4 +1,4 @@
-name: NEXUS SITE CI
+name: NEXUS HISTORIA - CI e publicação
 
 on:
   workflow_dispatch:
@@ -13,31 +13,55 @@ on:
       - "mobile/**"
       - ".github/workflows/nexus-site-ci.yml"
 
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  validate:
+  validate-and-build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: mobile
     steps:
-      - name: Checkout
+      - name: Checkout NEXUS HISTORIA
         uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22.13.1"
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: TypeScript check
         run: npm run typecheck
       - name: Core logic tests
         run: npm run test:core
       - name: Export web bundle
         run: npx expo export --platform web
-      - name: Save private web preview artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: nexus-historia-web-preview
-          path: mobile/dist/
-          if-no-files-found: error
-          retention-days: 7
+          path: mobile/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: validate-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy NEXUS HISTORIA to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
