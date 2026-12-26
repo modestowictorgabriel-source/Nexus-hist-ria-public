@@ -71,6 +71,7 @@ export default function AccountScreen() {
           {mode === "signup" && <Text style={styles.hint}>Apenas a primeira conta registrada no sistema recebe o papel inicial de administrador — isso depende da regra protegida no banco de dados.</Text>}
         </View>
       )}
+      {!user && <Pressable style={styles.guestButton} onPress={() => router.replace("/")}><Text style={styles.guestButtonText}>CONTINUAR COMO CONVIDADO</Text></Pressable>}
       {!!message && <Text style={styles.message}>{message}</Text>}
       {!!error && <Text style={styles.error}>{error}</Text>}
       <Pressable onPress={() => router.back()}><Text style={styles.back}>← VOLTAR</Text></Pressable>
@@ -87,7 +88,8 @@ const styles = StyleSheet.create({
   label:{color:"#C8A96B",fontSize:9,letterSpacing:1.5,fontWeight:"700",marginBottom:8,marginTop:14},
   input:{backgroundColor:"#0B111A",borderColor:"#293445",borderWidth:1,borderRadius:9,color:"#F4F6F8",paddingHorizontal:13,paddingVertical:13,fontSize:13},
   button:{backgroundColor:"#C8A96B",borderRadius:9,padding:15,alignItems:"center",marginTop:22},buttonText:{color:"#101722",fontSize:11,fontWeight:"800",letterSpacing:1},
-  hint:{color:"#8995A6",fontSize:11,lineHeight:17,marginTop:13},message:{color:"#B9D6BE",fontSize:12,marginTop:16,lineHeight:19},error:{color:"#F1A6A6",fontSize:12,marginTop:16,lineHeight:19},
+  hint:{color:"#8995A6",fontSize:11,lineHeight:17,marginTop:13},
+  guestButton:{borderColor:"#C8A96B",borderWidth:1,borderRadius:9,padding:15,alignItems:"center",marginTop:15,backgroundColor:"#151D29"},guestButtonText:{color:"#E5D1A5",fontSize:11,fontWeight:"800",letterSpacing:1},message:{color:"#B9D6BE",fontSize:12,marginTop:16,lineHeight:19},error:{color:"#F1A6A6",fontSize:12,marginTop:16,lineHeight:19},
   email:{color:"#F1F4F8",fontSize:16,fontWeight:"700",marginTop:10},role:{color:"#D6B879",fontSize:10,letterSpacing:1.2,marginTop:12},
   secondary:{borderColor:"#425064",borderWidth:1,borderRadius:9,padding:14,alignItems:"center",marginTop:13},secondaryText:{color:"#CBD4DF",fontSize:10,fontWeight:"700"},
   back:{color:"#D6B879",fontSize:11,fontWeight:"700",marginTop:24},footer:{color:"#5D6878",fontSize:9,letterSpacing:1,marginTop:30,textAlign:"center"}
