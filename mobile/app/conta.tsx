@@ -27,7 +27,7 @@ export default function AccountScreen() {
       } else {
         const confirmation = await signUp(email, password);
         setMessage(confirmation
-          ? "Cadastro recebido. Confirme seu e-mail para entrar. O primeiro administrador será definido pelo servidor após a criação da conta."
+          ? "Cadastro recebido. Confirme seu e-mail para entrar. A função de administrador ainda depende da configuração segura do banco de dados."
           : "Conta criada. A função da conta será carregada pelo sistema.");
       }
     } catch (reason) {
