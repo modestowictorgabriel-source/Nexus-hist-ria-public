@@ -6,11 +6,15 @@ on:
     branches: [PROJETO-X]
     paths:
       - "mobile/**"
+      - "supabase/**"
+      - "docs/**"
       - ".github/workflows/nexus-site-ci.yml"
   pull_request:
     branches: [PROJETO-X]
     paths:
       - "mobile/**"
+      - "supabase/**"
+      - "docs/**"
       - ".github/workflows/nexus-site-ci.yml"
 
 permissions:
@@ -49,9 +53,21 @@ jobs:
         with:
           path: mobile/dist
 
+  validate-edge-functions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NEXUS HISTORIA
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: deno check supabase/functions/bootstrap-first-admin/index.ts supabase/functions/research-assistant/index.ts
+
   deploy:
     if: github.event_name != 'pull_request'
-    needs: validate-and-build
+    needs: [validate-and-build, validate-edge-functions]
     runs-on: ubuntu-latest
     permissions:
       pages: write
