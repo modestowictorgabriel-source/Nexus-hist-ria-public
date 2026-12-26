@@ -60,13 +60,13 @@ Para cada tema, o mecanismo deve ser capaz de mostrar:
 Estes provedores são mecanismos de descoberta. Nenhum deles, isoladamente, certifica a verdade histórica de uma afirmação.
 
 ## Próximas integrações prioritárias
-1. Catálogos de objetos de museus e coleções institucionais (com identificador e proveniência).
+1. Catálogos de objetos de museus e coleções institucionais (com identificador e proveniência), priorizando APIs oficiais e metadados de licença.
 2. Bibliotecas e arquivos nacionais com APIs e imagens digitais.
 3. Europeana e Library of Congress, respeitando condições de API e licenças.
 4. Repositórios de dados científicos e arqueológicos, quando disponíveis.
 5. Recuperação de texto integral/OCR apenas quando o acesso e os direitos permitirem.
 
 ## Estado de implementação nesta versão
-- Busca bibliográfica: OpenAlex, Crossref e Internet Archive.
+- Busca bibliográfica e catalográfica: OpenAlex, Crossref, Internet Archive e Library of Congress.
 - Busca visual: Wikimedia Commons, com atribuição/licença quando fornecidas.
 - Ainda não implementado: leitura automática de documentos, validação semântica de imagens contra afirmações, síntese generativa citada, busca institucional abrangente, cache persistente e painel de métricas.
