@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { supabase } from "../src/core/supabase";
 import { useNexusAuth } from "../src/core/auth-context";
 
-type Profile = { user_id: string; email: string; created_at: string; nexus_user_roles?: { role: string } | { role: string }[] | null };
+type Profile = { user_id: string; email: string; created_at: string; role?: string };
 
 export default function AdminScreen() {
   const { user, role, loading } = useNexusAuth();
@@ -17,15 +17,21 @@ export default function AdminScreen() {
     if (!user || role !== "admin") { router.replace("/conta"); return; }
     let active = true;
     setBusy(true);
-    supabase.from("nexus_profiles")
-      .select("user_id,email,created_at,nexus_user_roles(role)")
-      .order("created_at", { ascending: true })
-      .then(({ data, error: queryError }) => {
-        if (!active) return;
-        if (queryError) setError("Não foi possível carregar as contas. Verifique se a migração de autenticação do NEXUS foi aplicada no Supabase.");
-        else setProfiles((data ?? []) as Profile[]);
-        setBusy(false);
-      });
+    Promise.all([
+      supabase.from("nexus_profiles").select("user_id,email,created_at").order("created_at", { ascending: true }),
+      supabase.from("nexus_user_roles").select("user_id,role"),
+    ]).then(([profileResult, roleResult]) => {
+      if (!active) return;
+      if (profileResult.error || roleResult.error) {
+        setError("Não foi possível carregar as contas. Verifique se a migração de autenticação do NEXUS foi aplicada no Supabase.");
+      } else {
+        const roles = new Map((roleResult.data ?? []).map((item) => [item.user_id, item.role]));
+        setProfiles((profileResult.data ?? []).map((item) => ({ ...item, role: roles.get(item.user_id) })) as Profile[]);
+      }
+      setBusy(false);
+    }).catch(() => {
+      if (active) { setError("Falha ao consultar as contas."); setBusy(false); }
+    });
     return () => { active = false; };
   }, [user?.id, role, loading]);
 
@@ -40,10 +46,9 @@ export default function AdminScreen() {
       <View style={styles.stats}><Text style={styles.statNumber}>{profiles.length}</Text><Text style={styles.statLabel}>CONTAS REGISTRADAS</Text></View>
       <Text style={styles.section}>CONTAS DA PLATAFORMA</Text>
       {profiles.map((profile) => {
-        const relation = Array.isArray(profile.nexus_user_roles) ? profile.nexus_user_roles[0] : profile.nexus_user_roles;
         return <View key={profile.user_id} style={styles.card}>
           <Text style={styles.email}>{profile.email || "E-mail não disponível"}</Text>
-          <Text style={styles.role}>{relation?.role === "admin" ? "ADMINISTRADOR" : "USUÁRIO"}</Text>
+          <Text style={styles.role}>{profile.role === "admin" ? "ADMINISTRADOR" : "USUÁRIO"}</Text>
           <Text style={styles.meta}>Criada em {new Date(profile.created_at).toLocaleDateString("pt-BR")}</Text>
           <Text style={styles.id}>ID: {profile.user_id}</Text>
         </View>;
