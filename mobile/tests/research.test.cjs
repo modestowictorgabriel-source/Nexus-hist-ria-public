@@ -131,3 +131,23 @@ test("resultados de catálogos são deduplicados por DOI", () => {
   assert.equal(merged.length, 1);
   assert.equal(merged[0].authors.length, 2);
 });
+
+test("resultados acadêmicos são ordenados por relevância lexical da consulta", () => {
+  const make = (id, title) => ({
+    id, title, authors: [], provider: "OpenAlex", metadataNote: "Registro de catálogo.",
+  });
+  const ranked = scholarly.rankScholarlyResults([
+    make("a", "A história do Mediterrâneo"),
+    make("b", "Fundação de Roma: fontes e debates"),
+    make("c", "Roma antiga"),
+  ], "fundação de Roma");
+  assert.equal(ranked[0].id, "b");
+});
+
+test("registros sem título não são fundidos em uma única entrada", () => {
+  const merged = scholarly.mergeScholarlyResults([
+    { id: "a1", title: "", authors: [], provider: "OpenAlex", metadataNote: "A" },
+    { id: "b1", title: "", authors: [], provider: "Crossref", metadataNote: "B" },
+  ]);
+  assert.equal(merged.length, 2);
+});
