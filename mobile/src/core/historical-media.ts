@@ -129,7 +129,7 @@ export async function searchMetMuseumImages(
   query: string,
   options: { limit?: number; signal?: AbortSignal } = {},
 ): Promise<HistoricalImageResult[]> {
-  const clean = query.trim().replace(/\\s+/g, " ");
+  const clean = query.trim().replace(/\s+/g, " ");
   if (clean.length < 3) throw new Error("A busca de imagens precisa ter pelo menos 3 caracteres.");
   if (options.signal?.aborted) throw new Error("A pesquisa foi cancelada.");
 
@@ -177,6 +177,7 @@ export async function searchMetMuseumImages(
         record.culture,
         record.period,
         record.medium,
+        record.accessionNumber ? `Nº de acervo: ${record.accessionNumber}` : undefined,
       ].filter(Boolean).join(" · ");
       return [{
         id: `met-${record.objectID}`,
@@ -213,7 +214,7 @@ export async function searchHistoricalImages(
   query: string,
   options: { limit?: number; signal?: AbortSignal } = {},
 ): Promise<HistoricalImageResult[]> {
-  const clean = query.trim().replace(/\\s+/g, " ");
+  const clean = query.trim().replace(/\s+/g, " ");
   if (clean.length < 3) throw new Error("A busca de imagens precisa ter pelo menos 3 caracteres.");
   const settled = await Promise.allSettled([
     searchCommonsImages(clean, options),
