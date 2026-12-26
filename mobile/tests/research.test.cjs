@@ -151,3 +151,38 @@ test("registros sem título não são fundidos em uma única entrada", () => {
   ]);
   assert.equal(merged.length, 2);
 });
+
+test("busca no The Met só exibe imagens explicitamente marcadas como domínio público", async () => {
+  const originalFetch = global.fetch;
+  global.fetch = async (url) => {
+    const address = String(url);
+    if (address.includes("/v1.1/search?")) {
+      return { ok: true, json: async () => ({ objectIDs: [101, 102] }) };
+    }
+    if (address.endsWith("/101")) {
+      return { ok: true, json: async () => ({
+        objectID: 101, isPublicDomain: true,
+        primaryImage: "https://images.metmuseum.org/original.jpg",
+        primaryImageSmall: "https://images.metmuseum.org/small.jpg",
+        title: "Tablet", objectDate: "c. 2000 BCE",
+        objectURL: "https://www.metmuseum.org/art/collection/search/101",
+        accessionNumber: "A.101",
+      }) };
+    }
+    return { ok: true, json: async () => ({
+      objectID: 102, isPublicDomain: false,
+      primaryImage: "https://example.org/restricted.jpg",
+      objectURL: "https://www.metmuseum.org/art/collection/search/102",
+    }) };
+  };
+  try {
+    const results = await media.searchMetMuseumImages("ancient tablet", { limit: 4 });
+    assert.equal(results.length, 1);
+    assert.equal(results[0].provider, "The Metropolitan Museum of Art");
+    assert.equal(results[0].license, "CC0 · Open Access");
+    assert.match(results[0].description, /A.101/);
+    assert.equal(results[0].sourcePageUrl, "https://www.metmuseum.org/art/collection/search/101");
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
