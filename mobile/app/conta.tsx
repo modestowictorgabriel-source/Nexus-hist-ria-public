@@ -68,7 +68,7 @@ export default function AccountScreen() {
           <Pressable style={styles.button} onPress={submit} disabled={busy}>
             {busy ? <ActivityIndicator color="#101722" /> : <Text style={styles.buttonText}>{mode === "login" ? "ENTRAR NA CONTA" : "CRIAR CONTA"}</Text>}
           </Pressable>
-          {mode === "signup" && <Text style={styles.hint}>Apenas a primeira conta registrada no sistema recebe o papel inicial de administrador — isso depende da regra protegida no banco de dados.</Text>}
+          {mode === "signup" && <Text style={styles.hint}>O cadastro não concede privilégios administrativos. A atribuição segura do primeiro administrador ainda será configurada no servidor.</Text>}
         </View>
       )}
       {!user && <Pressable style={styles.guestButton} onPress={() => router.replace("/")}><Text style={styles.guestButtonText}>CONTINUAR COMO CONVIDADO</Text></Pressable>}
