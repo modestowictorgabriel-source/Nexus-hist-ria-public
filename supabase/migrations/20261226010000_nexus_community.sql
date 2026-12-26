@@ -9,6 +9,11 @@ create table if not exists public.nexus_community_posts (
   source_url text,
   status text not null default 'published' check (status in ('published','hidden')),
   created_at timestamptz not null default now(),
+  constraint nexus_community_source_https check (source_url is null or source_url ~* '^https://'),
+  constraint nexus_community_title_valid check (
+    (post_type in ('curiosity','research','question') and title is not null and char_length(trim(title)) between 3 and 140)
+    or (post_type in ('feedback','reply') and title is null)
+  ),
   constraint nexus_community_reply_parent check (
     (post_type = 'reply' and parent_post_id is not null and title is null)
     or (post_type <> 'reply' and parent_post_id is null)
@@ -29,7 +34,8 @@ begin
       select 1 from public.nexus_community_posts p
       where p.id = new.parent_post_id
         and p.status = 'published'
-        and p.post_type in ('curiosity','research','question','reply')
+        and p.post_type in ('curiosity','research','question')
+        and p.parent_post_id is null
     ) then
       raise exception 'Replies must target a published community post';
     end if;
@@ -52,7 +58,7 @@ create index if not exists nexus_community_posts_parent_idx
 
 alter table public.nexus_community_posts enable row level security;
 revoke all on public.nexus_community_posts from anon, public;
-grant select, insert, delete on public.nexus_community_posts to authenticated;
+grant select, insert, update, delete on public.nexus_community_posts to authenticated;
 
 drop policy if exists "NEXUS community read published or own feedback" on public.nexus_community_posts;
 create policy "NEXUS community read published or own feedback"
@@ -79,3 +85,9 @@ drop policy if exists "NEXUS community delete own or admin" on public.nexus_comm
 create policy "NEXUS community delete own or admin"
 on public.nexus_community_posts for delete to authenticated
 using (user_id = (select auth.uid()) or (select nexus_private.is_admin()));
+
+drop policy if exists "NEXUS community admin moderation" on public.nexus_community_posts;
+create policy "NEXUS community admin moderation"
+on public.nexus_community_posts for update to authenticated
+using ((select nexus_private.is_admin()))
+with check ((select nexus_private.is_admin()));
