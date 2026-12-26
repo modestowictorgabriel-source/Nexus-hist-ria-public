@@ -39,6 +39,8 @@ export default function ExploreScreen() {
   const searchGeneration = useRef(0);
 
   const runSearch = useCallback(async (rawQuery: string) => {
+    activeController.current?.abort();
+    const generation = ++searchGeneration.current;
     const clean = rawQuery.trim().replace(/\s+/g, " ");
     if (clean.length < 3) {
       setErrorWorks("Digite pelo menos 3 caracteres para pesquisar.");
