@@ -9,7 +9,7 @@ export interface HistoricalImageResult {
   date?: string;
   license?: string;
   credit?: string;
-  provider: "Wikimedia Commons";
+  provider: "Wikimedia Commons" | "The Metropolitan Museum of Art";
   caution: string;
 }
 
@@ -40,7 +40,7 @@ function plainText(value?: string): string | undefined {
  * attribution and licensing metadata. Commons search is discovery, not proof
  * that an image depicts the event claimed by the query.
  */
-export async function searchHistoricalImages(
+async function searchCommonsImages(
   query: string,
   options: { limit?: number; signal?: AbortSignal } = {},
 ): Promise<HistoricalImageResult[]> {
@@ -99,3 +99,130 @@ export async function searchHistoricalImages(
     options.signal?.removeEventListener("abort", abort);
   }
 }
+
+interface MetObjectRecord {
+  objectID?: number;
+  accessionNumber?: string;
+  isPublicDomain?: boolean;
+  primaryImage?: string;
+  primaryImageSmall?: string;
+  title?: string;
+  artistDisplayName?: string;
+  objectDate?: string;
+  culture?: string;
+  period?: string;
+  medium?: string;
+  department?: string;
+  objectName?: string;
+  creditLine?: string;
+  repository?: string;
+  objectURL?: string;
+  linkResource?: string;
+}
+
+/**
+ * Searches The Met's official collection API. Only images explicitly marked
+ * isPublicDomain=true are returned, with CC0 attribution and the museum object
+ * page preserved. A catalog record/image is not, by itself, proof of a claim.
+ */
+export async function searchMetMuseumImages(
+  query: string,
+  options: { limit?: number; signal?: AbortSignal } = {},
+): Promise<HistoricalImageResult[]> {
+  const clean = query.trim().replace(/\\s+/g, " ");
+  if (clean.length < 3) throw new Error("A busca de imagens precisa ter pelo menos 3 caracteres.");
+  if (options.signal?.aborted) throw new Error("A pesquisa foi cancelada.");
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  const abort = () => controller.abort();
+  options.signal?.addEventListener("abort", abort, { once: true });
+  try {
+    const params = new URLSearchParams({
+      q: clean,
+      hasImages: "true",
+      offset: "0",
+      limit: String(Math.min(30, Math.max(6, Math.floor((options.limit ?? 6) * 3)))),
+    });
+    const searchResponse = await fetch(
+      `https://collectionapi.metmuseum.org/public/collection/v1.1/search?${params}`,
+      { headers: { Accept: "application/json" }, signal: controller.signal },
+    );
+    if (!searchResponse.ok) throw new Error(`The Met respondeu HTTP ${searchResponse.status}.`);
+    const searchData = await searchResponse.json() as { objectIDs?: number[] | null };
+    const objectIDs = Array.isArray(searchData.objectIDs) ? searchData.objectIDs.slice(0, 18) : [];
+    if (objectIDs.length === 0) return [];
+
+    const records = await Promise.all(objectIDs.map(async (objectID) => {
+      try {
+        const response = await fetch(
+          `https://collectionapi.metmuseum.org/public/collection/v1/objects/${objectID}`,
+          { headers: { Accept: "application/json" }, signal: controller.signal },
+        );
+        if (!response.ok) return null;
+        return await response.json() as MetObjectRecord;
+      } catch {
+        if (controller.signal.aborted) throw new Error("A busca no The Met excedeu o tempo limite ou foi cancelada.");
+        return null;
+      }
+    }));
+
+    return records.flatMap((record) => {
+      if (!record?.objectID || record.isPublicDomain !== true || !record.primaryImage) return [];
+      const objectUrl = record.objectURL ?? record.linkResource;
+      if (!objectUrl) return [];
+      const context = [
+        record.department,
+        record.objectName,
+        record.culture,
+        record.period,
+        record.medium,
+      ].filter(Boolean).join(" · ");
+      return [{
+        id: `met-${record.objectID}`,
+        title: record.title?.trim() || `Objeto ${record.objectID}`,
+        thumbnailUrl: record.primaryImageSmall || record.primaryImage,
+        originalUrl: record.primaryImage,
+        sourcePageUrl: objectUrl,
+        description: context || undefined,
+        creator: record.artistDisplayName || undefined,
+        date: record.objectDate || undefined,
+        license: "CC0 · Open Access",
+        credit: [record.creditLine, record.repository].filter(Boolean).join(" · ") || "The Metropolitan Museum of Art",
+        provider: "The Metropolitan Museum of Art" as const,
+        caution: "Imagem de objeto do acervo do museu, não necessariamente produzida no período histórico investigado. Confirme a identificação, datação, contexto arqueológico e relação com a afirmação antes de tratá-la como evidência.",
+      }];
+    }).slice(0, Math.min(12, Math.max(1, Math.floor(options.limit ?? 6))));
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new Error("A busca no The Met excedeu o tempo limite ou foi cancelada.");
+    }
+    throw error instanceof Error ? error : new Error("Não foi possível consultar o catálogo do The Met.");
+  } finally {
+    clearTimeout(timer);
+    options.signal?.removeEventListener("abort", abort);
+  }
+}
+
+/**
+ * Queries independent image catalogs in parallel and tolerates partial outages.
+ * Results remain discovery leads; catalog metadata and images are not automatic
+ * verification of historical claims.
+ */
+export async function searchHistoricalImages(
+  query: string,
+  options: { limit?: number; signal?: AbortSignal } = {},
+): Promise<HistoricalImageResult[]> {
+  const clean = query.trim().replace(/\\s+/g, " ");
+  if (clean.length < 3) throw new Error("A busca de imagens precisa ter pelo menos 3 caracteres.");
+  const settled = await Promise.allSettled([
+    searchCommonsImages(clean, options),
+    searchMetMuseumImages(clean, options),
+  ]);
+  const results = settled.flatMap((item) => item.status === "fulfilled" ? item.value : []);
+  if (results.length === 0 && settled.every((item) => item.status === "rejected")) {
+    throw new Error("Os catálogos de imagens estão indisponíveis no momento. Tente novamente mais tarde.");
+  }
+  return results.slice(0, Math.min(16, Math.max(1, Math.floor(options.limit ?? 8))));
+}
+
