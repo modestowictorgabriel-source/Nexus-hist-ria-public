@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 
@@ -21,8 +21,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<NexusRole>(null);
   const [loading, setLoading] = useState(true);
+  const roleRequestId = useRef(0);
 
   const loadRole = useCallback(async (userId?: string) => {
+    const requestId = ++roleRequestId.current;
     if (!userId) {
       setRole(null);
       return;
@@ -32,8 +34,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .select("role")
       .eq("user_id", userId)
       .maybeSingle();
-    // Missing schema or missing row must never grant privileges.
-    setRole(!error && (data?.role === "admin" || data?.role === "user") ? data.role : "user");
+    // Ignore stale responses when accounts change quickly. Missing schema,
+    // missing rows, and query failures must never grant privileges.
+    if (requestId === roleRequestId.current) {
+      setRole(!error && (data?.role === "admin" || data?.role === "user") ? data.role : "user");
+    }
   }, []);
 
   const refreshRole = useCallback(async () => {
@@ -53,11 +58,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
+      setRole(null);
       // Defer the profile request until after the auth callback completes.
       Promise.resolve().then(() => loadRole(nextSession?.user.id));
     });
     return () => {
       mounted = false;
+      roleRequestId.current += 1;
       listener.subscription.unsubscribe();
     };
   }, [loadRole]);
