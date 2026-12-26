@@ -196,7 +196,12 @@ export function mergeScholarlyResults(items: ScholarlySearchResult[]): Scholarly
   for (const item of items) {
     const doiKey = item.doi?.toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, "").trim();
     const titleKey = normalizeResearchTitle(item.title);
-    const key = doiKey ? `doi:${doiKey}` : `title:${titleKey}`;
+    // Empty or unusable titles must never collapse unrelated catalog records.
+    const key = doiKey
+      ? `doi:${doiKey}`
+      : titleKey
+        ? `title:${titleKey}`
+        : `record:${item.provider}:${item.id}`;
     const previous = unique.get(key);
     if (!previous) unique.set(key, item);
     else {
@@ -208,6 +213,42 @@ export function mergeScholarlyResults(items: ScholarlySearchResult[]): Scholarly
     }
   }
   return [...unique.values()];
+}
+
+/**
+ * Stable, query-aware ordering for discovery results. This ranks catalog
+ * metadata only; it is not a measure of historical truth or source quality.
+ */
+export function rankScholarlyResults(
+  items: ScholarlySearchResult[],
+  query: string,
+): ScholarlySearchResult[] {
+  const normalizedQuery = normalizeResearchTitle(query);
+  const tokens = [...new Set(normalizedQuery.split(" ").filter((token) => token.length > 1))];
+  if (tokens.length === 0) return [...items];
+
+  const score = (item: ScholarlySearchResult): number => {
+    const title = normalizeResearchTitle(item.title);
+    const titleTokens = new Set(title.split(" "));
+    const authorText = normalizeResearchTitle(item.authors.join(" "));
+    const venueText = normalizeResearchTitle(item.venue ?? "");
+    const matchedTitle = tokens.filter((token) => titleTokens.has(token)).length;
+    const matchedAuthor = tokens.filter((token) => authorText.includes(token)).length;
+    const matchedVenue = tokens.filter((token) => venueText.includes(token)).length;
+    const phraseBonus = title.includes(normalizedQuery) ? 100 : 0;
+    return phraseBonus + matchedTitle * 12 + matchedAuthor * 2 + matchedVenue;
+  };
+
+  return items
+    .map((item, index) => ({ item, index, score: score(item) }))
+    .sort((a, b) =>
+      b.score - a.score ||
+      (b.item.authors.length + Number(Boolean(b.item.year)) + Number(Boolean(b.item.venue)) + Number(Boolean(b.item.openAccessUrl))) -
+        (a.item.authors.length + Number(Boolean(a.item.year)) + Number(Boolean(a.item.venue)) + Number(Boolean(a.item.openAccessUrl))) ||
+      a.item.title.localeCompare(b.item.title) ||
+      a.index - b.index,
+    )
+    .map(({ item }) => item);
 }
 
 export async function searchScholarlyWorks(
@@ -230,7 +271,7 @@ export async function searchScholarlyWorks(
     searchLibraryOfCongress(clean, perPage, options.signal),
   ].map((request) => request.then((result) => {
     accumulated.push(...result.works);
-    options.onProviderResults?.(mergeScholarlyResults(accumulated).slice(0, perPage * 3));
+    options.onProviderResults?.(rankScholarlyResults(mergeScholarlyResults(accumulated), clean).slice(0, perPage * 3));
     return result;
   }));
   const settled = await Promise.allSettled(providers);
@@ -240,5 +281,5 @@ export async function searchScholarlyWorks(
     if (reason instanceof Error && reason.name === "AbortError") throw new Error("A pesquisa excedeu o tempo limite ou foi cancelada. Tente novamente.");
     throw new Error("Os catálogos de pesquisa estão indisponíveis no momento. Tente novamente mais tarde.");
   }
-  return mergeScholarlyResults(accumulated).slice(0, perPage * 3);
+  return rankScholarlyResults(mergeScholarlyResults(accumulated), clean).slice(0, perPage * 3);
 }
