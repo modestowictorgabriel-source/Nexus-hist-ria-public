@@ -12,6 +12,7 @@ const symbols: Record<string, string> = {
   claims: "✓",
   chronology: "◷",
   conta: "○",
+  comunidade: "✧",
 };
 
 export default function TabLayout() {
