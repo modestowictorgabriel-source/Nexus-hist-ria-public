@@ -39,6 +39,7 @@ export default function TabLayout() {
         <Tabs.Screen name="claims" options={{ title: "Afirmações", tabBarLabel: "Afirmações" }} />
         <Tabs.Screen name="chronology" options={{ title: "Cronologia", tabBarLabel: "Cronologia" }} />
         <Tabs.Screen name="conta" options={{ title: "Conta", tabBarLabel: "Conta" }} />
+        <Tabs.Screen name="comunidade" options={{ title: "Comunidade", tabBarLabel: "Comunidade" }} />
         <Tabs.Screen name="backup" options={{ title: "Backup", href: null }} />
       </Tabs>
     </ResearchWorkspaceProvider>
