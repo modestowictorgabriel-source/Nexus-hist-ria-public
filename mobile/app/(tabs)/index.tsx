@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
+import { useNexusAuth } from "../../src/core/auth-context";
 
 const topics = ["Mesopotâmia", "Egito Antigo", "Roma", "Grécia", "Idade Média"];
 
 export default function HomeScreen() {
   const [query, setQuery] = useState("");
+  const { user, role } = useNexusAuth();
 
   function search() {
     router.push({ pathname: "/explore", params: { q: query.trim() } });
@@ -15,7 +17,7 @@ export default function HomeScreen() {
     <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.topline}>
         <Text style={styles.brand}>NEXUS <Text style={styles.brandAccent}>HISTORIA</Text></Text>
-        <View style={styles.status}><View style={styles.dot} /><Text style={styles.statusText}>CENTRO DE PESQUISA</Text></View>
+        <TouchableOpacity style={styles.status} onPress={() => router.push("/conta")}><View style={styles.dot} /><Text style={styles.statusText}>{user ? (role === "admin" ? "ADMINISTRADOR" : "MINHA CONTA") : "ENTRAR / CADASTRAR"}</Text></TouchableOpacity>
       </View>
 
       <View style={styles.hero}>
@@ -52,7 +54,7 @@ const styles = StyleSheet.create({
   topline: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 42, flexWrap: "wrap", gap: 12 },
   brand: { color: "#F1F4F8", fontSize: 16, fontWeight: "800", letterSpacing: 1.4 },
   brandAccent: { color: "#C8A96B" },
-  status: { flexDirection: "row", alignItems: "center", gap: 7 },
+  status: { flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#293445" },
   dot: { width: 6, height: 6, borderRadius: 4, backgroundColor: "#C8A96B" },
   statusText: { color: "#8993A4", fontSize: 9, letterSpacing: 1.2 },
   hero: { paddingVertical: 24 },
