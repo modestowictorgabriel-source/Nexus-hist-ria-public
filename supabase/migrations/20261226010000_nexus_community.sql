@@ -22,7 +22,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if new.post_type = 'reply' then
     if not exists (
@@ -36,7 +36,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function nexus_private.validate_community_parent() from public, anon, authenticated;
 drop trigger if exists nexus_validate_community_parent on public.nexus_community_posts;
 create trigger nexus_validate_community_parent
