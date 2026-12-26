@@ -151,7 +151,7 @@ async function searchInternetArchive(query: string, perPage: number, signal?: Ab
 }
 
 /**
- * Searches three independent discovery catalogs. Results are bibliographic leads,
+ * Searches four independent discovery catalogs. Results are bibliographic leads,
  * not verified evidence. Provider failures are isolated so one outage does not
  * discard successful results from the other catalogs.
  */
