@@ -1,16 +1,35 @@
 import { Tabs } from "expo-router";
+import { Text } from "react-native";
 import { ResearchWorkspaceProvider } from "../../src/core/research-store";
+
+const symbols: Record<string, string> = {
+  index: "⌂",
+  explore: "⌕",
+  knowledge: "▦",
+  investigate: "◈",
+  sources: "≡",
+  compare: "⇄",
+  claims: "✓",
+  chronology: "◷",
+  conta: "○",
+};
 
 export default function TabLayout() {
   return (
     <ResearchWorkspaceProvider>
-      <Tabs screenOptions={{
+      <Tabs screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: "#D6B879",
         tabBarInactiveTintColor: "#758194",
-        tabBarStyle: { backgroundColor: "#0E141E", borderTopColor: "#202C3A", height: 62, paddingTop: 7, paddingBottom: 7 },
-        tabBarLabelStyle: { fontSize: 10, letterSpacing: 0.3 },
-      }}>
+        tabBarStyle: { backgroundColor: "#0E141E", borderTopColor: "#202C3A", height: 66, paddingTop: 5, paddingBottom: 6 },
+        tabBarLabelStyle: { fontSize: 9, letterSpacing: 0.2 },
+        tabBarIcon: ({ color }) => (
+          <Text style={{ color, fontSize: 19, lineHeight: 23, fontWeight: "600" }}>
+            {symbols[route.name] ?? "·"}
+          </Text>
+        ),
+        tabBarItemStyle: { minWidth: 66 },
+      })}>
         <Tabs.Screen name="index" options={{ title: "Início", tabBarLabel: "Início" }} />
         <Tabs.Screen name="explore" options={{ title: "Pesquisar", tabBarLabel: "Pesquisar" }} />
         <Tabs.Screen name="knowledge" options={{ title: "Base", tabBarLabel: "Base" }} />
@@ -19,6 +38,7 @@ export default function TabLayout() {
         <Tabs.Screen name="compare" options={{ title: "Comparar", tabBarLabel: "Comparar" }} />
         <Tabs.Screen name="claims" options={{ title: "Afirmações", tabBarLabel: "Afirmações" }} />
         <Tabs.Screen name="chronology" options={{ title: "Cronologia", tabBarLabel: "Cronologia" }} />
+        <Tabs.Screen name="conta" options={{ title: "Conta", tabBarLabel: "Conta" }} />
         <Tabs.Screen name="backup" options={{ title: "Backup", href: null }} />
       </Tabs>
     </ResearchWorkspaceProvider>
