@@ -94,7 +94,7 @@ export default function ExploreScreen() {
   }, [params.q, runSearch]);
 
   const openSource = (url?: string) => {
-    if (url && /^https?:\\/\\//i.test(url)) {
+    if (url && (url.startsWith("https://") || url.startsWith("http://"))) {
       void Linking.openURL(url).catch(() => {
         setErrorWorks("Não foi possível abrir este endereço neste dispositivo.");
       });
