@@ -17,7 +17,7 @@ export default function HomeScreen() {
     <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.topline}>
         <Text style={styles.brand}>NEXUS <Text style={styles.brandAccent}>HISTORIA</Text></Text>
-        <TouchableOpacity style={styles.status} onPress={() => router.push("/conta")}><View style={styles.dot} /><Text style={styles.statusText}>{user ? (role === "admin" ? "ADMINISTRADOR" : "MINHA CONTA") : "ENTRAR / CADASTRAR"}</Text></TouchableOpacity>
+        {user ? <TouchableOpacity style={styles.status} onPress={() => router.push("/conta")}><View style={styles.dot} /><Text style={styles.statusText}>{role === "admin" ? "ADMINISTRADOR" : "MINHA CONTA"}</Text></TouchableOpacity> : <View style={styles.status}><View style={styles.dot} /><Text style={styles.statusText}>MODO CONVIDADO · ACESSO LIVRE</Text></View>}
       </View>
 
       <View style={styles.hero}>
@@ -29,6 +29,7 @@ export default function HomeScreen() {
           <TouchableOpacity onPress={search} style={styles.searchButton} accessibilityRole="button" accessibilityLabel="Pesquisar"><Text style={styles.searchButtonText}>→</Text></TouchableOpacity>
         </View>
         <Text style={styles.helper}>Ex.: escrita cuneiforme, faraós, queda de Roma...</Text>
+        {!user && <TouchableOpacity onPress={() => router.push("/conta")} style={styles.accountLink}><Text style={styles.accountLinkText}>Já tem conta ou quer criar uma? Entrar / cadastrar ↗</Text></TouchableOpacity>}
       </View>
 
       <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Explorar períodos</Text><Text style={styles.sectionMeta}>TEMAS INICIAIS</Text></View>
@@ -66,6 +67,8 @@ const styles = StyleSheet.create({
   searchButton: { width: 43, height: 43, borderRadius: 9, backgroundColor: "#C8A96B", alignItems: "center", justifyContent: "center" },
   searchButtonText: { color: "#10151D", fontSize: 25, fontWeight: "700" },
   helper: { color: "#758194", fontSize: 10, marginTop: 10 },
+  accountLink: { alignSelf: "flex-start", marginTop: 16, paddingVertical: 8 },
+  accountLinkText: { color: "#D6B879", fontSize: 11, fontWeight: "700" },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 35, marginBottom: 14 },
   sectionTitle: { color: "#E9EDF2", fontSize: 17, fontWeight: "700" },
   sectionMeta: { color: "#758194", fontSize: 9, letterSpacing: 1.1 },
