@@ -8,7 +8,9 @@ Aplicativo Expo / React Native com TypeScript, preparado para Android, iOS e web
 - Base editorial inicial com oito verbetes de orientação sobre Mesopotâmia, Suméria, Babilônia, Egito Antigo, períodos egípcios, escrita cuneiforme e método histórico.
 - Cada verbete apresenta resumo, questões de investigação, cautelas e instituições para iniciar a consulta. O conteúdo é introdutório, não um conjunto de dossiês documentais concluídos.
 - Research Engine transforma perguntas em planos com recorte, subperguntas, tipos de fontes, método e cautelas.
-- Busca bibliográfica OpenAlex para descobrir trabalhos e metadados. Resultados são pistas de pesquisa, não provas nem confirmação automática de revisão por pares.
+- Busca bibliográfica e de acervos em paralelo: OpenAlex, Crossref, Internet Archive e Library of Congress. Os resultados são pistas de pesquisa, não provas nem confirmação automática de revisão por pares.
+- Ordenação lexical dos resultados pela correspondência com a pergunta e deduplicação por DOI/título; o ranking não mede qualidade nem verdade histórica.
+- Busca visual em Wikimedia Commons e The Metropolitan Museum of Art. No The Met, somente imagens com marcação explícita de domínio público/CC0 são exibidas, preservando página do objeto e dados de atribuição.
 - Cadastro de fontes com procedência, limitações, normalização de URLs e sinalização de possíveis duplicatas.
 - Comparação estruturada de posições com excertos, localizadores, contexto, fontes e alertas de documentação.
 - Registro de afirmações com estado editorial humano, referências, raciocínio e contraevidências.
@@ -67,9 +69,9 @@ npx expo export --platform web
 
 ## Próximas etapas que exigem recursos ou validação externa
 
-- Teste visual e funcional em aparelho Android físico, inclusive redes móveis.
+- Teste visual e funcional em aparelho Android físico, inclusive redes móveis. A exportação estática e a publicação GitHub Pages foram executadas com sucesso em 26/12/2026; a validação visual independente em navegador e aparelho ainda está pendente.
 - Integração de IA generativa somente após definir provedor, orçamento, privacidade, limites, proteção de chave e avaliação de respostas com citações.
 - Exportação como arquivo JSON dedicado e validação em aparelho Android físico.
-- Hospedagem/deploy e publicação, que não foram executados nesta branch.
+- Integração segura de IA generativa, autenticação, sincronização em nuvem e ingestão de documentos, ainda não disponíveis nesta versão.
 
 A NEXUS HISTORIA é uma ferramenta de apoio à investigação. Não é um historiador autônomo e não substitui a leitura crítica de fontes nem a revisão humana.
