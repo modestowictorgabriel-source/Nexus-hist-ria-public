@@ -55,7 +55,8 @@ Para cada tema, o mecanismo deve ser capaz de mostrar:
 - OpenAlex: descoberta de literatura acadêmica.
 - Crossref: metadados de publicações e DOI.
 - Internet Archive: descoberta de livros e materiais digitalizados.
-- Wikimedia Commons: descoberta visual com metadados de atribuição/licença.
+- Wikimedia Commons: descoberta visual com metadados de atribuição/licença
+- The Metropolitan Museum of Art: catálogo institucional e imagens Open Access/CC0, filtradas por marcação explícita de domínio público.
 
 Estes provedores são mecanismos de descoberta. Nenhum deles, isoladamente, certifica a verdade histórica de uma afirmação.
 
@@ -68,5 +69,5 @@ Estes provedores são mecanismos de descoberta. Nenhum deles, isoladamente, cert
 
 ## Estado de implementação nesta versão
 - Busca bibliográfica e catalográfica: OpenAlex, Crossref, Internet Archive e Library of Congress.
-- Busca visual: Wikimedia Commons, com atribuição/licença quando fornecidas.
+- Busca visual: Wikimedia Commons e The Metropolitan Museum of Art; imagens do The Met só entram quando o registro marca o objeto como domínio público, com link do objeto e crédito.
 - Ainda não implementado: leitura automática de documentos, validação semântica de imagens contra afirmações, síntese generativa citada, busca institucional abrangente, cache persistente e painel de métricas.
