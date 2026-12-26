@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -35,6 +35,8 @@ export default function ExploreScreen() {
   const [errorImages, setErrorImages] = useState("");
   const [searched, setSearched] = useState(false);
   const [providerCount, setProviderCount] = useState(0);
+  const activeController = useRef<AbortController | null>(null);
+  const searchGeneration = useRef(0);
 
   const runSearch = useCallback(async (rawQuery: string) => {
     const clean = rawQuery.trim().replace(/\\s+/g, " ");
@@ -56,16 +58,19 @@ export default function ExploreScreen() {
     setProviderCount(0);
 
     const controller = new AbortController();
+    activeController.current = controller;
     const scholarlyTask = searchScholarlyWorks(clean, {
       perPage: 8,
       signal: controller.signal,
-      onProviderResults: (partial) => setWorks(partial),
+      onProviderResults: (partial) => { if (generation === searchGeneration.current) setWorks(partial); },
     }).then((results) => {
+      if (generation !== searchGeneration.current) return results;
       setWorks(results);
       setProviderCount(new Set(results.map((item) => item.provider)).size);
       setLoadingWorks(false);
       return results;
     }).catch((reason) => {
+      if (generation !== searchGeneration.current) return [];
       setErrorWorks(reason instanceof Error ? reason.message : "Não foi possível consultar os catálogos acadêmicos.");
       setLoadingWorks(false);
       return [];
@@ -73,17 +78,20 @@ export default function ExploreScreen() {
 
     const imageTask = searchHistoricalImages(clean, { limit: 8, signal: controller.signal })
       .then((results) => {
+        if (generation !== searchGeneration.current) return results;
         setImages(results);
         setLoadingImages(false);
         return results;
       })
       .catch((reason) => {
+        if (generation !== searchGeneration.current) return [];
         setErrorImages(reason instanceof Error ? reason.message : "Não foi possível consultar os acervos de imagens.");
         setLoadingImages(false);
         return [];
       });
 
     await Promise.all([scholarlyTask, imageTask]);
+    if (generation === searchGeneration.current) activeController.current = null;
   }, []);
 
   useEffect(() => {
@@ -92,6 +100,11 @@ export default function ExploreScreen() {
       void runSearch(params.q);
     }
   }, [params.q, runSearch]);
+
+  useEffect(() => () => {
+    searchGeneration.current += 1;
+    activeController.current?.abort();
+  }, []);
 
   const openSource = (url?: string) => {
     if (url && (url.startsWith("https://") || url.startsWith("http://"))) {
