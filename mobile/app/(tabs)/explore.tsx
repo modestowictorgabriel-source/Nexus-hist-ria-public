@@ -39,11 +39,13 @@ export default function ExploreScreen() {
   const searchGeneration = useRef(0);
 
   const runSearch = useCallback(async (rawQuery: string) => {
-    const clean = rawQuery.trim().replace(/\\s+/g, " ");
+    const clean = rawQuery.trim().replace(/\s+/g, " ");
     if (clean.length < 3) {
       setErrorWorks("Digite pelo menos 3 caracteres para pesquisar.");
       setWorks([]);
       setImages([]);
+      setLoadingWorks(false);
+      setLoadingImages(false);
       setSearched(false);
       return;
     }
