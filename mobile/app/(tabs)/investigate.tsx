@@ -108,6 +108,7 @@ export default function InvestigateScreen() {
       <Text style={styles.kicker}>NEXUS / RESEARCH ENGINE</Text>
       <Text style={styles.heading}>Central de investigação</Text>
       <Text style={styles.subtitle}>Transforme uma pergunta em um plano de investigação e consulte simultaneamente quatro catálogos: OpenAlex, Crossref, Internet Archive e Library of Congress. Os resultados são pistas documentais, não fatos comprovados.</Text>
+      <Pressable style={styles.accountShortcut} onPress={() => router.push("/conta")}><Text style={styles.accountShortcutText}>ENTRAR OU CRIAR CONTA  ↗</Text></Pressable>
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>PROTOCOLO DE RIGOR</Text>
         <Text style={styles.noticeText}>Cada resultado é uma pista bibliográfica. É necessário abrir a publicação, conferir autoria, método, contexto, referências e possíveis limitações antes de usá-la como evidência.</Text>
@@ -201,6 +202,8 @@ const styles = StyleSheet.create({
   kicker: { color: "#C8A96B", fontSize: 10, letterSpacing: 2, fontWeight: "700" },
   heading: { color: "#F0F2F5", fontSize: 28, fontWeight: "700", marginTop: 12 },
   subtitle: { color: "#9DA8B7", fontSize: 13, lineHeight: 20, marginTop: 10 },
+  accountShortcut: { alignSelf: "flex-start", borderWidth: 1, borderColor: "#6E5B38", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, marginTop: 14, backgroundColor: "#171C24" },
+  accountShortcutText: { color: "#D6B879", fontSize: 10, fontWeight: "800", letterSpacing: 0.7 },
   notice: { backgroundColor: "#18202B", borderColor: "#394252", borderWidth: 1, borderRadius: 10, padding: 13, marginTop: 18 },
   noticeTitle: { color: "#D6B879", fontSize: 10, letterSpacing: 1.2, fontWeight: "800" },
   noticeText: { color: "#AAB4C1", fontSize: 11, lineHeight: 17, marginTop: 6 },
