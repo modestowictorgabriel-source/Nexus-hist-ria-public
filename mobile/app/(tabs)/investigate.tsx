@@ -144,7 +144,7 @@ export default function InvestigateScreen() {
         <Pressable style={[styles.button, styles.mediaButton]} onPress={searchImages} disabled={imagesLoading}>
           {imagesLoading ? <ActivityIndicator color="#D9E4F2" /> : <Text style={styles.mediaButtonText}>BUSCAR IMAGENS E ARTEFATOS HISTÓRICOS</Text>}
         </Pressable>
-        <Text style={styles.providerNote}>Imagens consultadas no Wikimedia Commons e no acervo Open Access do The Metropolitan Museum of Art. As imagens do The Met são exibidas somente quando o registro informa domínio público (CC0). Cada resultado mantém link para a página original e metadados de autoria/licença quando fornecidos. A fotografia de um artefato é documentação moderna do objeto, não prova automática de uma afirmação histórica.</Text>
+        <Text style={styles.providerNote}>Imagens consultadas no Wikimedia Commons, no acervo Open Access do The Metropolitan Museum of Art e na coleção pública do Art Institute of Chicago. As imagens do The Met são exibidas somente quando o registro informa domínio público (CC0). Cada resultado mantém link para a página original e metadados de autoria/licença quando fornecidos. A fotografia de um artefato é documentação moderna do objeto, não prova automática de uma afirmação histórica.</Text>
         {!!imageError && <Text style={styles.error}>{imageError}</Text>}
         {images.length > 0 && <Section title={`MATERIAIS VISUAIS LOCALIZADOS · ${images.length}`}>
           {images.map((item) => <View key={item.id} style={styles.imageCard}>
